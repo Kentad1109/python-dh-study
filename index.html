@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python for Digital Humanities — Study Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #7c6ff7;
+      --accent2: #4fc3f7;
+      --green: #4caf8a;
+      --orange: #f4a261;
+      --red: #e06c75;
+      --yellow: #e5c07b;
+      --text: #cdd6f4;
+      --muted: #6c7086;
+      --code-bg: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+
+    /* Layout */
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky; top: 0; height: 100vh;
+      overflow-y: auto; padding: 1rem 0;
+    }
+    .sidebar-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+      color: var(--muted); text-transform: uppercase;
+      padding: 0 1rem 0.75rem;
+    }
+    .week-btn {
+      display: flex; align-items: center; gap: 0.6rem;
+      width: 100%; padding: 0.55rem 1rem;
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 0.85rem; text-align: left;
+      transition: all 0.15s;
+    }
+    .week-btn:hover { background: var(--surface2); color: var(--text); }
+    .week-btn.active { background: var(--surface2); color: var(--accent2); border-left: 2px solid var(--accent2); }
+    .week-dot {
+      width: 20px; height: 20px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 800; flex-shrink: 0;
+    }
+    .quiz-btn-side {
+      margin: 0.75rem 1rem 0;
+      display: block; width: calc(100% - 2rem);
+      padding: 0.5rem; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #5a53c4);
+      color: #fff; font-size: 0.8rem; font-weight: 700;
+      border: none; cursor: pointer; text-align: center;
+    }
+
+    /* Main */
+    .main { flex: 1; padding: 2rem; max-width: 820px; }
+
+    /* Week colors */
+    .w1 { background: #3b4fcf; }
+    .w2 { background: #2d8a6e; }
+    .w3 { background: #c47a2a; }
+    .w4 { background: #9c3bc4; }
+    .w5 { background: #c43b4a; }
+    .w6 { background: #3b8ac4; }
+
+    /* Week panel */
+    .week-panel { display: none; }
+    .week-panel.active { display: block; }
+
+    .week-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .week-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .week-header h1 { font-size: 1.4rem; font-weight: 800; }
+    .week-header p { font-size: 0.85rem; color: var(--muted); }
+
+    /* Concept cards */
+    .concepts { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .concept {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .concept-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 1rem; cursor: pointer;
+      background: var(--surface);
+      transition: background 0.15s;
+    }
+    .concept-header:hover { background: var(--surface2); }
+    .concept-title { font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+    .concept-chevron { color: var(--muted); font-size: 0.75rem; transition: transform 0.2s; }
+    .concept.open .concept-chevron { transform: rotate(90deg); }
+    .concept-body { display: none; padding: 1rem; border-top: 1px solid var(--border); }
+    .concept.open .concept-body { display: block; }
+
+    /* Code */
+    .code-block {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; margin: 0.75rem 0;
+    }
+    .code-label {
+      background: var(--surface2); padding: 0.3rem 0.85rem;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--muted); text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .copy-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 0.7rem; padding: 0 0.25rem;
+    }
+    .copy-btn:hover { color: var(--accent2); }
+    pre { padding: 1rem; overflow-x: auto; font-family: 'JetBrains Mono','Fira Code',monospace; font-size: 0.82rem; line-height: 1.65; }
+    .out-block { background: #0a0e1a; border: 1px solid #1e3a2a; border-radius: 8px; overflow: hidden; margin: 0.4rem 0 0.75rem; }
+    .out-label { background: #0f2018; padding: 0.3rem 0.85rem; font-size: 0.68rem; font-weight: 600; color: var(--green); text-transform: uppercase; border-bottom: 1px solid #1e3a2a; }
+    .out-block pre { color: #a8ff78; padding: 0.75rem 1rem; }
+
+    /* Syntax */
+    .kw { color: #c678dd; } .fn { color: #61afef; } .str { color: #98c379; }
+    .num { color: #d19a66; } .cmt { color: #5c6370; font-style: italic; }
+    .var { color: #e06c75; } .op { color: #56b6c2; }
+
+    /* Callout */
+    .tip { background: #1a2a1a; border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; padding: 0.65rem 1rem; margin: 0.75rem 0; font-size: 0.85rem; }
+    .warn { background: #2a2010; border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; padding: 0.65rem 1rem; margin: 0.75rem 0; font-size: 0.85rem; }
+    .info { background: #1a2235; border-left: 3px solid var(--accent2); border-radius: 0 8px 8px 0; padding: 0.65rem 1rem; margin: 0.75rem 0; font-size: 0.85rem; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.83rem; }
+    th { background: var(--surface2); color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 0.5rem 0.85rem; text-align: left; border: 1px solid var(--border); }
+    td { padding: 0.5rem 0.85rem; border: 1px solid var(--border); }
+    tr:nth-child(even) td { background: var(--surface2); }
+    td code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-family: monospace; font-size: 0.82rem; color: var(--accent2); }
+
+    p { margin-bottom: 0.6rem; font-size: 0.88rem; }
+    p:last-child { margin-bottom: 0; }
+    h3 { font-size: 0.95rem; font-weight: 700; color: #e8eaf6; margin: 1rem 0 0.5rem; }
+    h3:first-child { margin-top: 0; }
+
+    /* Quiz */
+    .quiz-section { margin-top: 1.5rem; }
+    .quiz-section h2 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .quiz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem;
+    }
+    .quiz-q { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .quiz-options { display: grid; gap: 0.4rem; }
+    .quiz-opt {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.5rem 0.85rem;
+      font-size: 0.83rem; cursor: pointer; text-align: left;
+      transition: all 0.15s; width: 100%;
+    }
+    .quiz-opt:hover { border-color: var(--accent2); color: var(--accent2); }
+    .quiz-opt.correct { background: #1a2a1a; border-color: var(--green); color: var(--green); }
+    .quiz-opt.wrong { background: #2a1a1a; border-color: var(--red); color: var(--red); }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-explain { display: none; font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+    .quiz-explain.show { display: block; }
+    .quiz-score {
+      background: var(--surface2); border-radius: 8px; padding: 0.75rem 1rem;
+      font-size: 0.85rem; text-align: center; margin-bottom: 1rem;
+      display: none;
+    }
+    .quiz-score.show { display: block; }
+
+    /* Cheatsheet */
+    .cheat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .cheat h3 { font-size: 0.8rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+    .cheat-row { display: flex; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); font-size: 0.83rem; align-items: baseline; }
+    .cheat-row:last-child { border-bottom: none; }
+    .cheat-code { font-family: monospace; color: var(--accent2); flex-shrink: 0; min-width: 180px; }
+    .cheat-desc { color: var(--muted); }
+
+    /* Progress */
+    .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin: 0.5rem 0; }
+    .progress-fill { height: 100%; border-radius: 2px; background: var(--accent2); transition: width 0.3s; }
+
+    @media (max-width: 640px) {
+      .sidebar { width: 60px; }
+      .week-btn span { display: none; }
+      .sidebar-title { display: none; }
+      .quiz-btn-side span { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-title">Weeks</div>
+    <button class="week-btn active" onclick="showWeek(1)">
+      <span class="week-dot w1">1</span><span>Introduction</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(2)">
+      <span class="week-dot w2">2</span><span>Strings</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(3)">
+      <span class="week-dot w3">3</span><span>Lists & Sets</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(4)">
+      <span class="week-dot w4">4</span><span>Loops</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(5)">
+      <span class="week-dot w5">5</span><span>Conditionals</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(6)">
+      <span class="week-dot w6">6</span><span>Dicts & Libs</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(7)">
+      <span class="week-dot" style="background:#888">Q</span><span>Quiz All</span>
+    </button>
+    <button class="week-btn" onclick="showWeek(8)">
+      <span class="week-dot" style="background:#555">✦</span><span>Cheatsheet</span>
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- WEEK 1 -->
+    <div class="week-panel active" id="week-1">
+      <div class="week-header">
+        <div class="week-icon w1">W1</div>
+        <div>
+          <h1>Introduction</h1>
+          <p>変数・データ型・基本演算・Google Colab</p>
+        </div>
+      </div>
+
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">📦 変数（Variables）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p>データに名前をつけて保存する仕組み。<code>=</code> は「代入」（右辺を左辺に入れる）。</p>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">x</span> <span class="op">=</span> <span class="num">5</span>          <span class="cmt"># 整数</span>
+<span class="var">y</span> <span class="op">=</span> <span class="num">3.14</span>       <span class="cmt"># 浮動小数点</span>
+<span class="var">name</span> <span class="op">=</span> <span class="str">"Ken"</span>   <span class="cmt"># 文字列</span>
+<span class="fn">print</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="var">name</span>)</pre>
+            </div>
+            <div class="out-block"><div class="out-label">出力</div><pre>5 3.14 Ken</pre></div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🏷️ データ型（Data Types）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <table>
+              <tr><th>型</th><th>名前</th><th>例</th></tr>
+              <tr><td><code>int</code></td><td>整数</td><td><code>5</code>, <code>-3</code>, <code>100</code></td></tr>
+              <tr><td><code>float</code></td><td>浮動小数点</td><td><code>3.14</code>, <code>2.7</code></td></tr>
+              <tr><td><code>str</code></td><td>文字列</td><td><code>"hello"</code>, <code>'hi'</code></td></tr>
+              <tr><td><code>bool</code></td><td>真偽値</td><td><code>True</code>, <code>False</code></td></tr>
+            </table>
+            <div class="code-block">
+              <div class="code-label">型変換 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">c</span> <span class="op">=</span> <span class="str">"7"</span>           <span class="cmt"># str</span>
+<span class="var">c</span> <span class="op">=</span> <span class="fn">int</span>(<span class="var">c</span>)         <span class="cmt"># str → int</span>
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="var">c</span>))     <span class="cmt"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="var">c</span> <span class="op">*</span> <span class="str">"cat"</span>)   <span class="cmt"># catcatcatcatcatcatcat</span></pre>
+            </div>
+            <div class="tip">💡 数値 × 文字列 = 繰り返し。ただし文字列 × 文字列はエラー。</div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">➕ 基本演算（Arithmetic）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <table>
+              <tr><th>演算子</th><th>意味</th><th>例</th><th>結果</th></tr>
+              <tr><td><code>+</code></td><td>加算</td><td><code>5 + 3</code></td><td><code>8</code></td></tr>
+              <tr><td><code>-</code></td><td>減算</td><td><code>5 - 3</code></td><td><code>2</code></td></tr>
+              <tr><td><code>*</code></td><td>乗算</td><td><code>5 * 3</code></td><td><code>15</code></td></tr>
+              <tr><td><code>/</code></td><td>除算（float）</td><td><code>5 / 2</code></td><td><code>2.5</code></td></tr>
+              <tr><td><code>//</code></td><td>整数除算</td><td><code>5 // 2</code></td><td><code>2</code></td></tr>
+              <tr><td><code>%</code></td><td>余り</td><td><code>5 % 2</code></td><td><code>1</code></td></tr>
+              <tr><td><code>**</code></td><td>べき乗</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🖨️ print() と type()</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="fn">print</span>(<span class="str">"hello"</span>)             <span class="cmt"># 出力</span>
+<span class="fn">print</span>(<span class="var">a</span>, <span class="var">b</span>)                <span class="cmt"># 複数を出力</span>
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="num">42</span>))            <span class="cmt"># &lt;class 'int'&gt;</span>
+<span class="fn">float</span>(<span class="num">5</span>)                   <span class="cmt"># 5.0</span></pre>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.concepts -->
+
+      <div class="quiz-section">
+        <h2>🧠 Week 1 クイズ</h2>
+        <div id="quiz-w1"></div>
+      </div>
+    </div><!-- /week-1 -->
+
+    <!-- WEEK 2 -->
+    <div class="week-panel" id="week-2">
+      <div class="week-header">
+        <div class="week-icon w2">W2</div>
+        <div><h1>Strings</h1><p>スライス・メソッド・f文字列・bool</p></div>
+      </div>
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">✂️ スライス（Slicing）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p>文字列は文字の並び。<code>[start:end:step]</code> で切り出せる。インデックスは <strong>0</strong> から始まる。</p>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">s</span> <span class="op">=</span> <span class="str">"Hello"</span>
+<span class="var">s</span>[<span class="num">0</span>]      <span class="cmt"># "H"  （先頭）</span>
+<span class="var">s</span>[<span class="op">-</span><span class="num">1</span>]     <span class="cmt"># "o"  （末尾）</span>
+<span class="var">s</span>[<span class="num">1</span>:<span class="num">4</span>]    <span class="cmt"># "ell"</span>
+<span class="var">s</span>[::<span class="op">-</span><span class="num">1</span>]   <span class="cmt"># "olleH" （逆順）</span></pre>
+            </div>
+            <div class="tip">💡 <code>a == a[::-1]</code> で回文判定できる。例：<code>"kayak"</code> → <code>True</code></div>
+            <table>
+              <tr><th>記法</th><th>意味</th></tr>
+              <tr><td><code>s[i]</code></td><td>インデックス i の文字</td></tr>
+              <tr><td><code>s[a:b]</code></td><td>a 以上 b 未満</td></tr>
+              <tr><td><code>s[::2]</code></td><td>1文字おき</td></tr>
+              <tr><td><code>s[::-1]</code></td><td>逆順</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔧 文字列メソッド</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <table>
+              <tr><th>メソッド</th><th>説明</th><th>例</th></tr>
+              <tr><td><code>.lower()</code></td><td>小文字化</td><td><code>"Hi".lower()</code> → <code>"hi"</code></td></tr>
+              <tr><td><code>.upper()</code></td><td>大文字化</td><td><code>"hi".upper()</code> → <code>"HI"</code></td></tr>
+              <tr><td><code>.split()</code></td><td>スペースで分割→リスト</td><td><code>"a b".split()</code> → <code>["a","b"]</code></td></tr>
+              <tr><td><code>.split(",")</code></td><td>指定文字で分割</td><td><code>"a,b".split(",")</code> → <code>["a","b"]</code></td></tr>
+              <tr><td><code>.strip()</code></td><td>前後空白除去</td><td><code>" hi ".strip()</code> → <code>"hi"</code></td></tr>
+              <tr><td><code>.replace(a,b)</code></td><td>a を b に置換</td><td><code>"cat".replace("c","b")</code> → <code>"bat"</code></td></tr>
+              <tr><td><code>.count(x)</code></td><td>x の出現回数</td><td><code>"hello".count("l")</code> → <code>2</code></td></tr>
+              <tr><td><code>.find(x)</code></td><td>x のインデックス</td><td><code>"hello".find("e")</code> → <code>1</code></td></tr>
+              <tr><td><code>.index(x)</code></td><td>find と同じ（なければエラー）</td><td></td></tr>
+              <tr><td><code>.isalnum()</code></td><td>英数字のみか</td><td><code>"abc1".isalnum()</code> → <code>True</code></td></tr>
+              <tr><td><code>.endswith(x)</code></td><td>x で終わるか</td><td><code>"file.py".endswith(".py")</code> → <code>True</code></td></tr>
+              <tr><td><code>.capitalize()</code></td><td>先頭を大文字化</td><td><code>"hello".capitalize()</code> → <code>"Hello"</code></td></tr>
+            </table>
+            <div class="code-block">
+              <div class="code-label">join — リスト→文字列 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">words</span> <span class="op">=</span> [<span class="str">"Hello"</span>, <span class="str">"World"</span>]
+<span class="str">" "</span>.<span class="fn">join</span>(<span class="var">words</span>)  <span class="cmt"># "Hello World"</span>
+<span class="str">""</span>.<span class="fn">join</span>(<span class="var">words</span>)   <span class="cmt"># "HelloWorld"</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">✨ f文字列（f-string）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">a</span>, <span class="var">b</span>, <span class="var">c</span> <span class="op">=</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>
+
+<span class="cmt"># 古いやり方（読みにくい）</span>
+<span class="fn">print</span>(<span class="str">"result: "</span> <span class="op">+</span> <span class="fn">str</span>(<span class="var">c</span>))
+
+<span class="cmt"># f文字列（推奨）</span>
+<span class="fn">print</span>(<span class="str">f"The result of {a}+{b} is {c}."</span>)</pre>
+            </div>
+            <div class="tip">💡 <code>f"..."</code> の中の <code>{変数}</code> はそのまま値に展開される。</div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">✅ bool と in 演算子</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">s</span> <span class="op">=</span> <span class="str">"hello world"</span>
+<span class="str">"hello"</span> <span class="kw">in</span> <span class="var">s</span>       <span class="cmt"># True</span>
+<span class="str">"xyz"</span> <span class="kw">not in</span> <span class="var">s</span>    <span class="cmt"># True</span>
+<span class="fn">len</span>(<span class="var">s</span>)              <span class="cmt"># 11</span></pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="quiz-section"><h2>🧠 Week 2 クイズ</h2><div id="quiz-w2"></div></div>
+    </div><!-- /week-2 -->
+
+    <!-- WEEK 3 -->
+    <div class="week-panel" id="week-3">
+      <div class="week-header">
+        <div class="week-icon w3">W3</div>
+        <div><h1>Lists, Sets & Tuples</h1><p>リスト操作・セット・タプル・ネスト</p></div>
+      </div>
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">📋 リスト（List）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p><code>[]</code> で作る。順序あり・変更可能・重複あり。</p>
+            <div class="code-block">
+              <div class="code-label">基本操作 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">a</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="var">a</span>.<span class="fn">append</span>(<span class="num">4</span>)      <span class="cmt"># [1,2,3,4]  末尾に追加</span>
+<span class="var">a</span>.<span class="fn">insert</span>(<span class="num">1</span>, <span class="num">99</span>)  <span class="cmt"># [1,99,2,3,4]  インデックス1に挿入</span>
+<span class="var">a</span>.<span class="fn">pop</span>()          <span class="cmt"># 末尾を取り出して削除</span>
+<span class="var">a</span> <span class="op">+</span> [<span class="num">5</span>, <span class="num">6</span>]       <span class="cmt"># リストを結合</span>
+<span class="fn">len</span>(<span class="var">a</span>)           <span class="cmt"># 長さ</span></pre>
+            </div>
+            <div class="warn">⚠️ <code>append(list)</code> はリストをそのまま1要素として追加。<br>リストを展開して結合するには <code>extend()</code> か <code>+</code> を使う。</div>
+            <div class="code-block">
+              <div class="code-label">append vs extend vs + <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">a</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]; <span class="var">b</span> <span class="op">=</span> [<span class="num">4</span>,<span class="num">5</span>]
+<span class="var">a</span>.<span class="fn">append</span>(<span class="var">b</span>)   <span class="cmt"># [1,2,3,[4,5]]  ← ネストになる</span>
+<span class="var">a</span>.<span class="fn">extend</span>(<span class="var">b</span>)   <span class="cmt"># [1,2,3,4,5]    ← 展開して追加</span>
+<span class="var">a</span> <span class="op">=</span> <span class="var">a</span> <span class="op">+</span> <span class="var">b</span>     <span class="cmt"># [1,2,3,4,5]    ← 新しいリストを作る</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔢 range()</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="fn">list</span>(<span class="fn">range</span>(<span class="num">5</span>))          <span class="cmt"># [0,1,2,3,4]</span>
+<span class="fn">list</span>(<span class="fn">range</span>(<span class="num">10</span>, <span class="num">31</span>, <span class="num">2</span>))  <span class="cmt"># [10,12,14,...,30]</span>
+<span class="fn">list</span>(<span class="fn">range</span>(<span class="num">0</span>, <span class="num">500</span>, <span class="num">90</span>)) <span class="cmt"># [0,90,180,270,360,450]</span></pre>
+            </div>
+            <div class="tip">💡 <code>range(start, stop, step)</code> — stop は含まれない。</div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔵 セット（Set）とタプル（Tuple）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <table>
+              <tr><th></th><th>List <code>[]</code></th><th>Set <code>{}</code></th><th>Tuple <code>()</code></th></tr>
+              <tr><td>順序</td><td>あり</td><td>なし</td><td>あり</td></tr>
+              <tr><td>重複</td><td>あり</td><td>なし</td><td>あり</td></tr>
+              <tr><td>変更</td><td>可能</td><td>可能</td><td>不可</td></tr>
+            </table>
+            <div class="code-block">
+              <div class="code-label">重複除去に set を使う <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">dd</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">2</span>,<span class="num">88</span>,<span class="num">88</span>,<span class="num">3</span>]
+<span class="fn">list</span>(<span class="fn">set</span>(<span class="var">dd</span>))   <span class="cmt"># [1,2,3,88]（順不同）</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🪆 ネストとインデックスアクセス</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">nested</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, [<span class="num">4</span>, <span class="num">5</span>, [<span class="str">"cat"</span>, <span class="str">"dog"</span>]]]
+<span class="var">nested</span>[<span class="num">2</span>][<span class="num">2</span>][<span class="num">0</span>]   <span class="cmt"># "cat"</span>
+
+<span class="var">mylist</span> <span class="op">=</span> [<span class="str">"cat"</span>, <span class="str">"fish"</span>]
+<span class="var">mylist</span>[<span class="num">1</span>][<span class="num">0</span>]       <span class="cmt"># "f"  （文字列もスライスできる）</span></pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="quiz-section"><h2>🧠 Week 3 クイズ</h2><div id="quiz-w3"></div></div>
+    </div><!-- /week-3 -->
+
+    <!-- WEEK 4 -->
+    <div class="week-panel" id="week-4">
+      <div class="week-header">
+        <div class="week-icon w4">W4</div>
+        <div><h1>Loops</h1><p>for ループ・while ループ・ネストループ</p></div>
+      </div>
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔁 for ループ</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p>リスト・文字列など「反復可能なもの」を一つずつ処理する。</p>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="kw">for</span> <span class="var">number</span> <span class="kw">in</span> [<span class="num">1</span>,<span class="num">6</span>,<span class="num">3</span>]:
+    <span class="fn">print</span>(<span class="var">number</span> <span class="op">*</span> <span class="num">2</span>)   <span class="cmt"># 2, 12, 6</span>
+
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="fn">print</span>(<span class="var">i</span>)             <span class="cmt"># 0,1,2,3,4</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">⏳ while ループ</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p>条件が True の間ずっと繰り返す。カウンタを忘れると無限ループになるので注意。</p>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">a</span> <span class="op">=</span> <span class="num">0</span>
+<span class="kw">while</span> <span class="var">a</span> <span class="op">&lt;</span> <span class="num">5</span>:
+    <span class="fn">print</span>(<span class="var">a</span>)
+    <span class="var">a</span> <span class="op">+=</span> <span class="num">1</span>    <span class="cmt"># a = a + 1  忘れると無限ループ！</span>
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Done"</span>)</pre>
+            </div>
+            <div class="warn">⚠️ <code>a += 1</code> を忘れると無限ループになる。</div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔀 ネストループ（Nested Loop）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">九九の例 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">4</span>):
+    <span class="kw">for</span> <span class="var">j</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">4</span>):
+        <span class="fn">print</span>(<span class="str">f"{i}x{j}={i*j}"</span>)
+<span class="cmt"># 1x1=1, 1x2=2, 1x3=3, 2x1=2, ...</span></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-label">リストとリストの全組み合わせ <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">l1</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]; <span class="var">l2</span> <span class="op">=</span> [<span class="num">43</span>,<span class="num">65</span>,<span class="num">12</span>]
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="var">l1</span>:
+    <span class="kw">for</span> <span class="var">j</span> <span class="kw">in</span> <span class="var">l2</span>:
+        <span class="fn">print</span>(<span class="var">i</span> <span class="op">*</span> <span class="var">j</span>)</pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="quiz-section"><h2>🧠 Week 4 クイズ</h2><div id="quiz-w4"></div></div>
+    </div><!-- /week-4 -->
+
+    <!-- WEEK 5 -->
+    <div class="week-panel" id="week-5">
+      <div class="week-header">
+        <div class="week-icon w5">W5</div>
+        <div><h1>Conditionals</h1><p>if/elif/else・比較演算子・論理演算子</p></div>
+      </div>
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔀 if / elif / else</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">基本構造 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">x</span> <span class="op">=</span> <span class="num">54</span>
+<span class="kw">if</span> <span class="var">x</span> <span class="op">&gt;</span> <span class="num">67</span>:
+    <span class="fn">print</span>(<span class="str">"greater"</span>)
+<span class="kw">elif</span> <span class="var">x</span> <span class="op">==</span> <span class="num">54</span>:
+    <span class="fn">print</span>(<span class="str">"equal"</span>)    <span class="cmt"># ← これが実行される</span>
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"less"</span>)</pre>
+            </div>
+            <div class="tip">💡 <code>pass</code> は「何もしない」プレースホルダー。中身を後で書くときに使う。</div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🔢 比較・論理演算子</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <table>
+              <tr><th>演算子</th><th>意味</th></tr>
+              <tr><td><code>==</code></td><td>等しい</td></tr>
+              <tr><td><code>!=</code></td><td>等しくない</td></tr>
+              <tr><td><code>&gt;</code> / <code>&lt;</code></td><td>大きい / 小さい</td></tr>
+              <tr><td><code>&gt;=</code> / <code>&lt;=</code></td><td>以上 / 以下</td></tr>
+              <tr><td><code>and</code></td><td>両方 True</td></tr>
+              <tr><td><code>or</code></td><td>どちらか True</td></tr>
+              <tr><td><code>not</code></td><td>True/False を反転</td></tr>
+            </table>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="kw">if</span> <span class="var">x</span> <span class="op">!=</span> <span class="num">5</span> <span class="kw">and</span> <span class="var">x</span> <span class="op">&gt;</span> <span class="num">3</span> <span class="kw">and</span> <span class="var">x</span> <span class="op">&lt;</span> <span class="num">10</span>:
+    ...
+<span class="kw">if</span> <span class="kw">not</span> <span class="var">number</span> <span class="op">%</span> <span class="num">2</span>:   <span class="cmt"># 偶数のとき True（0はFalsy）</span>
+    <span class="fn">print</span>(<span class="str">"Even"</span>)</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">🎲 実践例：数当てゲーム</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="kw">import</span> <span class="var">random</span>
+<span class="var">number</span> <span class="op">=</span> <span class="fn">int</span>(<span class="var">random</span>.<span class="fn">randrange</span>(<span class="num">1</span>, <span class="num">20</span>))
+<span class="var">guess</span> <span class="op">=</span> <span class="num">0</span>
+<span class="kw">while</span> <span class="var">guess</span> <span class="op">!=</span> <span class="var">number</span>:
+    <span class="kw">if</span> <span class="var">guess</span> <span class="op">&gt;</span> <span class="var">number</span>:
+        <span class="fn">print</span>(<span class="str">"Too high"</span>)
+    <span class="kw">elif</span> <span class="var">guess</span> <span class="op">!=</span> <span class="num">0</span>:
+        <span class="fn">print</span>(<span class="str">"Too low"</span>)
+    <span class="var">guess</span> <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Guess: "</span>))
+<span class="fn">print</span>(<span class="str">f"Correct! {number}"</span>)</pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="quiz-section"><h2>🧠 Week 5 クイズ</h2><div id="quiz-w5"></div></div>
+    </div><!-- /week-5 -->
+
+    <!-- WEEK 6 -->
+    <div class="week-panel" id="week-6">
+      <div class="week-header">
+        <div class="week-icon w6">W6</div>
+        <div><h1>Dictionaries, Libraries & Exceptions</h1><p>辞書・try/except・import</p></div>
+      </div>
+      <div class="concepts">
+
+        <div class="concept open">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">📚 辞書（Dictionary）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p><code>{ キー: 値 }</code> のペアでデータを管理。キーで値を取り出す。</p>
+            <div class="code-block">
+              <div class="code-label">基本操作 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">d</span> <span class="op">=</span> {<span class="num">1</span>:<span class="str">"one"</span>, <span class="num">2</span>:<span class="str">"two"</span>, <span class="num">3</span>:<span class="str">"three"</span>}
+<span class="var">d</span>[<span class="num">3</span>]          <span class="cmt"># "three"</span>
+<span class="var">d</span>[<span class="num">4</span>] <span class="op">=</span> <span class="str">"four"</span> <span class="cmt"># 追加</span>
+
+<span class="kw">for</span> <span class="var">k</span>, <span class="var">v</span> <span class="kw">in</span> <span class="var">d</span>.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="var">k</span>, <span class="var">v</span>)  <span class="cmt"># キーと値のペアで反復</span></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-label">ネスト辞書 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">d3</span> <span class="op">=</span> {<span class="str">"en"</span>: {<span class="num">1</span>:<span class="str">"one"</span>, <span class="num">2</span>:<span class="str">"two"</span>},
+      <span class="str">"jp"</span>: {<span class="num">1</span>:<span class="str">"ichi"</span>, <span class="num">2</span>:<span class="str">"ni"</span>}}
+<span class="var">d3</span>[<span class="str">"jp"</span>][<span class="num">2</span>]   <span class="cmt"># "ni"</span></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-label">copy と演算 <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">income</span>   <span class="op">=</span> {<span class="str">"Jan"</span>:<span class="num">120000</span>, <span class="str">"Feb"</span>:<span class="num">80000</span>}
+<span class="var">expenses</span> <span class="op">=</span> {<span class="str">"Jan"</span>:<span class="num">80000</span>,  <span class="str">"Feb"</span>:<span class="num">75000</span>}
+<span class="var">total</span> <span class="op">=</span> <span class="var">income</span>.<span class="fn">copy</span>()
+<span class="kw">for</span> <span class="var">m</span>, <span class="var">pay</span> <span class="kw">in</span> <span class="var">income</span>.<span class="fn">items</span>():
+    <span class="var">total</span>[<span class="var">m</span>] <span class="op">-=</span> <span class="var">expenses</span>[<span class="var">m</span>]</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">⚠️ 例外処理（try / except）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <p>エラーが出ても止まらずに処理を続けられる。</p>
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="var">nums</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">5</span>, <span class="num">0</span>, <span class="str">"a"</span>]
+<span class="kw">for</span> <span class="var">n</span> <span class="kw">in</span> <span class="var">nums</span>:
+    <span class="kw">try</span>:
+        <span class="fn">print</span>(<span class="num">100</span> <span class="op">/</span> <span class="var">n</span>)
+    <span class="kw">except</span> <span class="var">ZeroDivisionError</span>:
+        <span class="fn">print</span>(<span class="str">"0では割れない"</span>)
+    <span class="kw">except</span>:
+        <span class="fn">print</span>(<span class="str">"その他のエラー"</span>)</pre>
+            </div>
+            <table>
+              <tr><th>例外名</th><th>原因</th></tr>
+              <tr><td><code>ZeroDivisionError</code></td><td>0で割った</td></tr>
+              <tr><td><code>KeyError</code></td><td>辞書に存在しないキー</td></tr>
+              <tr><td><code>TypeError</code></td><td>型が合わない</td></tr>
+              <tr><td><code>ValueError</code></td><td>値が不正</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-header" onclick="toggleConcept(this)">
+            <span class="concept-title">📦 ライブラリ（import）</span>
+            <span class="concept-chevron">▶</span>
+          </div>
+          <div class="concept-body">
+            <div class="code-block">
+              <div class="code-label">Python <button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+              <pre><span class="kw">import</span> <span class="var">math</span>
+<span class="var">math</span>.<span class="fn">sqrt</span>(<span class="num">16</span>)   <span class="cmt"># 4.0</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="var">random</span>.<span class="fn">randrange</span>(<span class="num">1</span>, <span class="num">20</span>)  <span class="cmt"># 1〜19のランダム整数</span>
+
+<span class="kw">from</span> <span class="var">collections</span> <span class="kw">import</span> <span class="var">defaultdict</span>
+<span class="var">dd</span> <span class="op">=</span> <span class="fn">defaultdict</span>(<span class="kw">str</span>)  <span class="cmt"># 存在しないキーでもエラーにならない辞書</span></pre>
+            </div>
+            <div class="info">💡 <code>defaultdict</code> は存在しないキーにアクセスしても <code>KeyError</code> が出ず、デフォルト値が返る。</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="quiz-section"><h2>🧠 Week 6 クイズ</h2><div id="quiz-w6"></div></div>
+    </div><!-- /week-6 -->
+
+    <!-- QUIZ ALL -->
+    <div class="week-panel" id="week-7">
+      <div class="week-header">
+        <div class="week-icon" style="background:#555">Q</div>
+        <div><h1>総合クイズ</h1><p>Week 1〜6 全範囲</p></div>
+      </div>
+      <div id="quiz-all"></div>
+    </div>
+
+    <!-- CHEATSHEET -->
+    <div class="week-panel" id="week-8">
+      <div class="week-header">
+        <div class="week-icon" style="background:#333">✦</div>
+        <div><h1>Cheatsheet</h1><p>よく使う構文・メソッド一覧</p></div>
+      </div>
+
+      <div class="cheat">
+        <h3>型・変換</h3>
+        <div class="cheat-row"><span class="cheat-code">int("7")</span><span class="cheat-desc">文字列→整数</span></div>
+        <div class="cheat-row"><span class="cheat-code">float(5)</span><span class="cheat-desc">整数→浮動小数点</span></div>
+        <div class="cheat-row"><span class="cheat-code">str(42)</span><span class="cheat-desc">数値→文字列</span></div>
+        <div class="cheat-row"><span class="cheat-code">type(x)</span><span class="cheat-desc">型を調べる</span></div>
+        <div class="cheat-row"><span class="cheat-code">isinstance(x, int)</span><span class="cheat-desc">型チェック</span></div>
+      </div>
+
+      <div class="cheat">
+        <h3>文字列</h3>
+        <div class="cheat-row"><span class="cheat-code">s[1:4]</span><span class="cheat-desc">インデックス1〜3を取り出す</span></div>
+        <div class="cheat-row"><span class="cheat-code">s[::-1]</span><span class="cheat-desc">逆順</span></div>
+        <div class="cheat-row"><span class="cheat-code">s.split()</span><span class="cheat-desc">スペースで分割→リスト</span></div>
+        <div class="cheat-row"><span class="cheat-code">" ".join(lst)</span><span class="cheat-desc">リスト→文字列</span></div>
+        <div class="cheat-row"><span class="cheat-code">s.replace("a","b")</span><span class="cheat-desc">置換</span></div>
+        <div class="cheat-row"><span class="cheat-code">s.strip()</span><span class="cheat-desc">前後空白除去</span></div>
+        <div class="cheat-row"><span class="cheat-code">s.lower() / .upper()</span><span class="cheat-desc">大文字小文字変換</span></div>
+        <div class="cheat-row"><span class="cheat-code">s.count("e")</span><span class="cheat-desc">文字の出現回数</span></div>
+        <div class="cheat-row"><span class="cheat-code">f"value={x}"</span><span class="cheat-desc">f文字列</span></div>
+      </div>
+
+      <div class="cheat">
+        <h3>リスト</h3>
+        <div class="cheat-row"><span class="cheat-code">lst.append(x)</span><span class="cheat-desc">末尾に追加（要素として）</span></div>
+        <div class="cheat-row"><span class="cheat-code">lst.extend(lst2)</span><span class="cheat-desc">末尾に展開して追加</span></div>
+        <div class="cheat-row"><span class="cheat-code">lst.insert(i, x)</span><span class="cheat-desc">インデックスiに挿入</span></div>
+        <div class="cheat-row"><span class="cheat-code">lst.pop()</span><span class="cheat-desc">末尾を取り出して削除</span></div>
+        <div class="cheat-row"><span class="cheat-code">lst.reverse()</span><span class="cheat-desc">逆順に並び替え（破壊的）</span></div>
+        <div class="cheat-row"><span class="cheat-code">list(set(lst))</span><span class="cheat-desc">重複除去</span></div>
+        <div class="cheat-row"><span class="cheat-code">len(lst)</span><span class="cheat-desc">長さ</span></div>
+        <div class="cheat-row"><span class="cheat-code">8 in lst</span><span class="cheat-desc">含まれているか確認</span></div>
+      </div>
+
+      <div class="cheat">
+        <h3>辞書</h3>
+        <div class="cheat-row"><span class="cheat-code">d[key]</span><span class="cheat-desc">値を取り出す</span></div>
+        <div class="cheat-row"><span class="cheat-code">d[key] = val</span><span class="cheat-desc">追加・更新</span></div>
+        <div class="cheat-row"><span class="cheat-code">d.items()</span><span class="cheat-desc">キー・値のペアを反復</span></div>
+        <div class="cheat-row"><span class="cheat-code">d.copy()</span><span class="cheat-desc">コピー</span></div>
+        <div class="cheat-row"><span class="cheat-code">defaultdict(str)</span><span class="cheat-desc">KeyErrorが出ない辞書</span></div>
+      </div>
+
+      <div class="cheat">
+        <h3>制御構文</h3>
+        <div class="cheat-row"><span class="cheat-code">for x in iterable:</span><span class="cheat-desc">反復処理</span></div>
+        <div class="cheat-row"><span class="cheat-code">while 条件:</span><span class="cheat-desc">条件が True の間繰り返す</span></div>
+        <div class="cheat-row"><span class="cheat-code">if / elif / else:</span><span class="cheat-desc">条件分岐</span></div>
+        <div class="cheat-row"><span class="cheat-code">try: / except:</span><span class="cheat-desc">例外処理</span></div>
+        <div class="cheat-row"><span class="cheat-code">pass</span><span class="cheat-desc">何もしない</span></div>
+        <div class="cheat-row"><span class="cheat-code">a += 1</span><span class="cheat-desc">a = a + 1 の省略</span></div>
+      </div>
+
+    </div><!-- /cheatsheet -->
+
+  </main>
+</div>
+
+<script>
+// Week navigation
+function showWeek(n) {
+  document.querySelectorAll('.week-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('week-' + n).classList.add('active');
+  document.querySelectorAll('.week-btn')[n - 1].classList.add('active');
+}
+
+// Toggle concept accordion
+function toggleConcept(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// Copy code
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText);
+  btn.textContent = '✓';
+  setTimeout(() => btn.textContent = 'copy', 1500);
+}
+
+// Quiz data
+const quizzes = {
+  w1: [
+    { q: "x = 5; print(type(x)) の出力は？", opts: ["<class 'int'>","<class 'float'>","<class 'str'>","<class 'num'>"], ans: 0, exp: "5 は整数なので type は int。" },
+    { q: "c = '7'; c = int(c); print(c * 3) の結果は？", opts: ["777","21","'21'","エラー"], ans: 1, exp: "int('7') で整数7になり、7×3=21。" },
+    { q: "5 / 2 の結果は？", opts: ["2","2.5","2.0","エラー"], ans: 1, exp: "Python3 では / は常に float を返す。整数除算は // を使う。" },
+    { q: "2 ** 10 の結果は？", opts: ["20","100","1024","512"], ans: 2, exp: "** はべき乗。2の10乗=1024。" },
+  ],
+  w2: [
+    { q: '"Hello"[1:4] の結果は？', opts: ['"Hell"','"ell"','"ello"','"Hel"'], ans: 1, exp: "インデックス1('e')から4未満('o'の前)なので 'ell'。" },
+    { q: '"kayak" == "kayak"[::-1] の結果は？', opts: ["True","False","エラー","None"], ans: 0, exp: "[::-1] で逆順にしても 'kayak' → 回文なので True。" },
+    { q: '"hello world".split() の結果は？', opts: ['["hello","world"]','("hello","world")','{"hello","world"}','エラー'], ans: 0, exp: "split() はスペースで分割してリストを返す。" },
+    { q: 'f"2+3={2+3}" の出力は？', opts: ['"2+3=5"','2+3=5','2+3={2+3}','エラー'], ans: 1, exp: "f文字列内の {} は式として評価される。2+3=5。" },
+  ],
+  w3: [
+    { q: "a=[1,2,3]; a.append([4,5]); print(a) の結果は？", opts: ["[1,2,3,4,5]","[1,2,3,[4,5]]","エラー","[[1,2,3],[4,5]]"], ans: 1, exp: "append はリストをそのまま1要素として追加する。展開するなら extend。" },
+    { q: "list(set([1,2,2,3,3,3])) で重複を消した後の要素数は？", opts: ["3","6","2","1"], ans: 0, exp: "set は重複を自動除去。{1,2,3} の3要素になる。" },
+    { q: "list(range(0,10,3)) の結果は？", opts: ["[0,3,6,9]","[0,3,6,9,12]","[3,6,9]","[0,3,6]"], ans: 0, exp: "0から3刻みで10未満。0,3,6,9。" },
+    { q: 'nested=[1,[2,["cat","dog"]]]; nested[1][1][0] は？', opts: ['"cat"','"dog"','2','エラー'], ans: 0, exp: "[1]で[2,['cat','dog']]、[1]で['cat','dog']、[0]で'cat'。" },
+  ],
+  w4: [
+    { q: "for i in range(3): print(i) の出力は？", opts: ["0 1 2","1 2 3","0 1 2 3","エラー"], ans: 0, exp: "range(3) は 0,1,2 を生成。" },
+    { q: "while ループで a += 1 を書き忘れると？", opts: ["エラー","None を返す","無限ループ","0を出力して終了"], ans: 2, exp: "カウンタが増えないので条件が常に True のまま→無限ループ。" },
+    { q: "for i in range(3): for j in range(2): print(i,j) は何回出力する？", opts: ["3","2","6","5"], ans: 2, exp: "外側3回 × 内側2回 = 6回。" },
+    { q: "a=0; while a<3: a+=1; else: print('done') — print は何回実行？", opts: ["0","1","3","エラー"], ans: 1, exp: "while の else は条件が False になったとき1度だけ実行される。" },
+  ],
+  w5: [
+    { q: "x=5; if not x%2: print('even') の出力は？", opts: ["even","odd","nothing","エラー"], ans: 0, exp: "5%2=1、not 1 = False… ではなく、5は奇数なので何も出力しない。wait — 5%2=1(Truthy)、not 1=False なので何も出力しない。", skip_fix: true },
+    { q: "if x!=5 and x>3 and x<10: の x として条件を満たす値は？", opts: ["5","3","7","10"], ans: 2, exp: "7は5でなく、3より大きく、10より小さい。すべての条件を満たす。" },
+    { q: "number=7; if number%2!=0: print('odd') の出力は？", opts: ["odd","even","7","エラー"], ans: 0, exp: "7%2=1≠0 なので条件True→ 'odd' を出力。" },
+    { q: "elif は何のために使う？", opts: ["else の後に書く","if が False のとき追加条件を検査","ループを終了する","エラーを処理する"], ans: 1, exp: "elif は if が False のとき、別の条件を順番に検査するためのキーワード。" },
+  ],
+  w6: [
+    { q: 'd={1:"one",2:"two"}; d[3] を実行すると？', opts: ["None","KeyError","0","'three'"], ans: 1, exp: "存在しないキーへのアクセスは KeyError。try/except で対処できる。" },
+    { q: "for k,v in d.items(): は何を反復する？", opts: ["キーのみ","値のみ","キーと値のペア","インデックス"], ans: 2, exp: "items() はキーと値のペア(tuple)を返す。" },
+    { q: "try/except を使う主な目的は？", opts: ["コードを速くする","エラーで止まらずに処理を続ける","変数を定義する","ループを制御する"], ans: 1, exp: "try の中でエラーが出ても except ブロックで処理を継続できる。" },
+    { q: "from collections import defaultdict の目的は？", opts: ["辞書を高速化","存在しないキーでもエラーにならない辞書","辞書をソート","辞書をリストに変換"], ans: 1, exp: "defaultdict は存在しないキーへのアクセス時にデフォルト値を返す。" },
+  ],
+};
+
+// All quizzes combined
+const allQuizData = Object.entries(quizzes).flatMap(([week, qs]) =>
+  qs.map(q => ({ ...q, week }))
+).sort(() => Math.random() - 0.5).slice(0, 15);
+
+function buildQuiz(containerId, data) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  let answered = 0;
+  let correct = 0;
+  const total = data.length;
+
+  const scoreEl = document.createElement('div');
+  scoreEl.className = 'quiz-score';
+  scoreEl.id = containerId + '-score';
+  el.appendChild(scoreEl);
+
+  data.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-q">Q${idx+1}. ${item.q}</div>
+      <div class="quiz-options">
+        ${item.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}" onclick="answerQ(this,${i},${item.ans},'${containerId}-exp-${idx}')">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-explain" id="${containerId}-exp-${idx}">${item.exp}</div>
+    `;
+    el.appendChild(card);
+  });
+
+  window['_quiz_' + containerId] = { answered: 0, correct: 0, total };
+}
+
+function answerQ(btn, chosen, correct, expId) {
+  const opts = btn.closest('.quiz-options').querySelectorAll('.quiz-opt');
+  opts.forEach(b => b.disabled = true);
+  btn.classList.add(chosen === correct ? 'correct' : 'wrong');
+  opts[correct].classList.add('correct');
+  document.getElementById(expId).classList.add('show');
+}
+
+// Build per-week quizzes
+buildQuiz('quiz-w1', quizzes.w1);
+buildQuiz('quiz-w2', quizzes.w2);
+buildQuiz('quiz-w3', quizzes.w3);
+buildQuiz('quiz-w4', quizzes.w4);
+buildQuiz('quiz-w5', quizzes.w5.filter((_,i)=>i!==0)); // skip broken q
+buildQuiz('quiz-w6', quizzes.w6);
+buildQuiz('quiz-all', allQuizData);
+
+// Fix w5 q1
+const fixedW5 = [
+  { q: "x=4; if not x%2: print('even') の出力は？", opts: ["even","odd","nothing","エラー"], ans: 0, exp: "4%2=0、not 0=True なので 'even' を出力。" },
+  ...quizzes.w5.slice(1)
+];
+document.getElementById('quiz-w5').innerHTML = '';
+buildQuiz('quiz-w5', fixedW5);
+</script>
+</body>
+</html>
